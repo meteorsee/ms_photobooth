@@ -1907,3 +1907,58 @@ body:not(.landing-active).camera-first .viewfinder{aspect-ratio:1/1!important}
   .camera-shutter-button,.camera-stop-button{width:66px;height:66px}
   .camera-shutter-button .shutter-icon{width:50px;height:50px}
 }
+
+/* Scale the complete desktop composition as one unit so its proportions stay intact. */
+@media(min-width:901px){
+  body:not(.landing-active) .workspace{transform:scale(1.08);transform-origin:center center}
+}
+@media(min-width:1300px){
+  body:not(.landing-active) .workspace{transform:scale(1.14)}
+}
+@media(min-width:1600px){
+  body:not(.landing-active) .workspace{transform:scale(1.2)}
+}
+
+/* On phones, follow the system theme and keep the editorial controls high-contrast. */
+@media(max-width:760px) and (prefers-color-scheme:dark){
+  html{color-scheme:dark}
+  body:not(.landing-active){background-color:#090909;background-image:none;color:#f4f2ed}
+  body:not(.landing-active).camera-first main{background:#090909!important}
+  body:not(.landing-active) .workspace,
+  body:not(.landing-active) .layout-rail,
+  body:not(.landing-active) .booth,
+  body:not(.landing-active) .editorial-settings{color:#f4f2ed}
+  body:not(.landing-active) .editorial-brand,
+  body:not(.landing-active) .booth-manifesto,
+  body:not(.landing-active) .editorial-intro,
+  body:not(.landing-active) .layout-rail-heading label,
+  body:not(.landing-active) .editorial-settings>.setting-row,
+  body:not(.landing-active) .editorial-settings .timer-row select{color:#f4f2ed}
+  body:not(.landing-active) .layout-rail-heading span,
+  body:not(.landing-active) .editorial-settings .grain-control small{color:#aaa9a4}
+  body:not(.landing-active) .rail-about{border-color:#eee;background:#0f0f0f;color:#fff;box-shadow:3px 3px 0 rgba(255,255,255,.16)}
+  body:not(.landing-active) .layout-rail .layout-button{border-color:#62625e;color:#e1dfd9}
+  body:not(.landing-active) .layout-rail .layout-button.active{border-color:#f4f2ed;background:#f4f2ed;color:#0c0c0c}
+  body:not(.landing-active) .editorial-settings{border-color:#4d4d49}
+  body:not(.landing-active) .editorial-settings .grain-control,
+  body:not(.landing-active) .editorial-settings .timer-row{border-color:#53534f;background:#151515}
+  body:not(.landing-active) .layout-rail .film-frame{border-color:#555550;background:#151515;color:#aaa9a4}
+  body:not(.landing-active) .layout-rail .film-frame.captured{border-color:#8b8b84}
+  body:not(.landing-active) .layout-rail .booth-bottom{border-color:#4d4d49}
+  body:not(.landing-active) .layout-rail .booth-bottom>span,
+  body:not(.landing-active) .layout-rail .booth-bottom .text-button{color:#cac8c1}
+  body:not(.landing-active) .camera-frame-shell{border-color:#595955;background:#222;box-shadow:8px 11px 0 rgba(255,255,255,.08)}
+  body:not(.landing-active) .camera-frame-shell:before{border-color:rgba(255,255,255,.27)}
+  body:not(.landing-active) .film-perforation{background:repeating-linear-gradient(to bottom,#3c3c39 0 7px,transparent 7px 16px)}
+  body:not(.landing-active) .frame-stamp{color:#f4f2ed}
+  body:not(.landing-active) .style-legend{border-bottom-color:#f4f2ed;color:#f4f2ed}
+  body:not(.landing-active) .style-legend-heading>div>span,
+  body:not(.landing-active) .style-legend-heading strong{color:#f4f2ed}
+  body:not(.landing-active) .swipe-hint,
+  body:not(.landing-active) .style-divider{color:#aaa9a4}
+  body:not(.landing-active) .style-scroll{scrollbar-color:#f4f2ed transparent}
+  body:not(.landing-active) .style-scroll::-webkit-scrollbar-thumb{background:#f4f2ed}
+  body:not(.landing-active) .style-scroll .filter{border-color:#5c5c58;color:#dedcd6}
+  body:not(.landing-active) .style-scroll .filter.active{border-color:#f4f2ed;background:#f4f2ed;color:#0b0b0b}
+  body:not(.landing-active) .style-scroll .filter.active:before{border-color:#0b0b0b}
+}
