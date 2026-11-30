@@ -2361,3 +2361,95 @@ body:not(.landing-active) .style-divider i{background:#d7b45f}
   body:not(.landing-active) .film-perforation{background:repeating-linear-gradient(to bottom,#fff8e7 0 6px,transparent 6px 14px)}
   body:not(.landing-active) .frame-stamp{background:var(--holiday-frame-label);color:var(--holiday-frame-label-ink)}
 }
+
+/* Traditional Chinese typography and spacing are tuned independently from English. */
+body:not(.landing-active)[data-language="zh-Hant"]{
+  font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;
+}
+body:not(.landing-active)[data-language="zh-Hant"] .booth-manifesto{gap:3px;letter-spacing:0}
+body:not(.landing-active)[data-language="zh-Hant"] .manifest-count{
+  padding:7px 13px 6px;
+  font-family:"Microsoft JhengHei","PingFang TC",sans-serif;
+  font-size:12px;
+  letter-spacing:.14em;
+}
+body:not(.landing-active)[data-language="zh-Hant"] .manifest-memory{gap:10px}
+body:not(.landing-active)[data-language="zh-Hant"] .manifest-memory em{
+  font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  font-size:clamp(54px,4.7vw,66px);
+  font-style:normal;
+  font-weight:700;
+  line-height:.96;
+  letter-spacing:-.08em;
+}
+body:not(.landing-active)[data-language="zh-Hant"] .manifest-strips{
+  margin-top:10px;
+  padding-block:8px 7px;
+  font-family:"Microsoft JhengHei","PingFang TC",sans-serif;
+  font-size:22px;
+  line-height:1.12;
+  letter-spacing:.1em;
+}
+body:not(.landing-active)[data-language="zh-Hant"] .manifest-strips b{
+  font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  font-style:normal;
+  font-weight:700;
+}
+body:not(.landing-active)[data-language="zh-Hant"] .editorial-intro{
+  max-width:350px;
+  font-size:14px;
+  line-height:1.7;
+  letter-spacing:.01em;
+}
+body:not(.landing-active)[data-language="zh-Hant"] .start-screen h2,
+body:not(.landing-active)[data-language="zh-Hant"] .start-screen h2 em,
+body:not(.landing-active)[data-language="zh-Hant"] .handwritten,
+body:not(.landing-active)[data-language="zh-Hant"] .finish-copy h2,
+body:not(.landing-active)[data-language="zh-Hant"] .afterword p,
+body:not(.landing-active)[data-language="zh-Hant"] dialog h2{
+  font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  font-style:normal;
+}
+body:not(.landing-active)[data-language="zh-Hant"] .start-screen h2{
+  font-weight:700;
+  line-height:1.18;
+  letter-spacing:-.06em;
+}
+body:not(.landing-active)[data-language="zh-Hant"] .start-screen p{line-height:1.75}
+body:not(.landing-active)[data-language="zh-Hant"] .style-legend-heading{gap:12px}
+body:not(.landing-active)[data-language="zh-Hant"] .style-legend-heading>div{
+  width:auto;
+  min-width:0;
+  flex:1 1 auto;
+}
+body:not(.landing-active)[data-language="zh-Hant"] .style-legend-heading strong{
+  font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  font-size:15px;
+  font-style:normal;
+  font-weight:700;
+  letter-spacing:.06em;
+  white-space:nowrap;
+}
+body:not(.landing-active)[data-language="zh-Hant"] .swipe-hint{
+  position:static;
+  display:inline-block;
+  flex:0 0 auto;
+  margin-left:6px;
+  font-size:9px;
+  letter-spacing:.04em;
+  line-height:1;
+  white-space:nowrap;
+  writing-mode:horizontal-tb;
+}
+
+@media(max-width:760px){
+  body:not(.landing-active)[data-language="zh-Hant"] .manifest-memory em{font-size:clamp(54px,15vw,72px)}
+  body:not(.landing-active)[data-language="zh-Hant"] .manifest-strips{font-size:clamp(21px,6.3vw,27px)}
+  body:not(.landing-active)[data-language="zh-Hant"] .editorial-intro{max-width:460px;line-height:1.75}
+  body:not(.landing-active)[data-language="zh-Hant"] .style-legend-heading strong{font-size:14px}
+}
+
+@media(max-width:430px){
+  body:not(.landing-active)[data-language="zh-Hant"] .manifest-memory em{font-size:clamp(52px,15vw,64px)}
+  body:not(.landing-active)[data-language="zh-Hant"] .swipe-hint{font-size:8px}
+}
