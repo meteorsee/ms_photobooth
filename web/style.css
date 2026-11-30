@@ -1909,14 +1909,25 @@ body:not(.landing-active).camera-first .viewfinder{aspect-ratio:1/1!important}
 }
 
 /* Scale the complete desktop composition as one unit so its proportions stay intact. */
+@media(min-width:761px){
+  body:not(.landing-active){overflow-y:hidden}
+  body:not(.landing-active).camera-first main{height:100dvh;min-height:0}
+  body:not(.landing-active) .workspace{min-height:calc(100dvh - 82px);transform:scale(.9);transform-origin:center center}
+}
 @media(min-width:901px){
-  body:not(.landing-active) .workspace{transform:scale(1.08);transform-origin:center center}
+  body:not(.landing-active) .workspace{transform:scale(1.04)}
 }
-@media(min-width:1300px){
-  body:not(.landing-active) .workspace{transform:scale(1.14)}
+@media(min-width:1300px) and (min-height:821px){
+  body:not(.landing-active) .workspace{transform:scale(1.08)}
 }
-@media(min-width:1600px){
-  body:not(.landing-active) .workspace{transform:scale(1.2)}
+@media(min-width:1600px) and (min-height:900px){
+  body:not(.landing-active) .workspace{transform:scale(1.12)}
+}
+@media(min-width:761px) and (max-height:820px){
+  body:not(.landing-active) .workspace{transform:scale(.92)}
+}
+@media(min-width:761px) and (max-height:680px){
+  body:not(.landing-active) .workspace{transform:scale(.8)}
 }
 
 /* On phones, follow the system theme and keep the editorial controls high-contrast. */

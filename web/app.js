@@ -28,7 +28,7 @@ const filters = {
 };
 const poses = ['Your favourite smile.', 'A little shy, a little cute.', 'Get close. A little closer.', 'Your best serious face.', 'One for the silly side.', 'One last moment. Just be you.'];
 const momentLabels = ['the first smile', 'a little closer', 'caught laughing', 'our serious face', 'the silly one', 'just like this'];
-const lyricCues = ['once bitten', 'twice shy', 'hold this moment', 'stay for the memory', 'one more smile', 'keep it forever'];
+const lyricCues = ['once bitten', 'and twice shy', 'I keep my distance', 'but you still catch my eye', 'tell me, baby', 'do you recognise me?'];
 const poseGuideNames = ['Frame your face', 'Peace by your cheek', 'Make a little heart', 'Stay inside the frame', 'Go a little silly', 'One last natural smile'];
 const state = {layout:'six', color:'cream', filter:'inkwell', photos:Array(6).fill(null), stream:null,
   mode:null, facing:'user', mirrored:true, grain:false, fisheyeStrength:.58, running:false, runId:0, retake:null, capturedAt:null, demoFrame:0};
