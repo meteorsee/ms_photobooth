@@ -6,7 +6,7 @@ const layouts = {
   strip: {count:4, columns:1, rows:4, width:680, height:2190},
   four: {count:4, columns:2, rows:2, width:1200, height:1130}
 };
-const colors = {cream:'#fffaf0', rose:'#efd2d2', sage:'#d9dfcd', blue:'#d6dfea', ink:'#353331'};
+const colors = {cream:'#fff7e4', rose:'#b72f3a', sage:'#285844', blue:'#d8b96f', ink:'#142f26'};
 // Instagram-style colour recipes adapted from CSSgram (MIT) and pinned locally.
 // Keeping the values here makes the booth reliable on GitHub Pages and offline after load.
 const filters = {
@@ -29,7 +29,7 @@ const poses = ['Your favourite smile.', 'A little shy, a little cute.', 'Get clo
 const momentLabels = ['the first smile', 'a little closer', 'caught laughing', 'our serious face', 'the silly one', 'just like this'];
 const lyricCues = ['once bitten', 'and twice shy', 'I keep my distance', 'but you still catch my eye', 'tell me, baby', 'do you recognise me?'];
 const poseGuideNames = ['Frame your face', 'Peace by your cheek', 'Make a little heart', 'Stay inside the frame', 'Go a little silly', 'One last natural smile'];
-const state = {layout:'six', color:'cream', filter:'inkwell', photos:Array(6).fill(null), stream:null,
+const state = {layout:'six', color:'cream', filter:'valencia', photos:Array(6).fill(null), stream:null,
   mode:null, facing:'user', mirrored:true, grain:false, running:false, runId:0, retake:null, capturedAt:null, demoFrame:0};
 let toastTimeout;
 let demoAnimation;
@@ -102,7 +102,7 @@ function queueFilterRefresh() {
   filterRefreshTimer=setTimeout(refresh,40);
 }
 function lockSettings(locked) {
-  document.querySelectorAll('.layout-button, .filter, #grainToggle, #timer, #uploadButton, #chooseSong, #mirrorButton, #switchCameraButton, #quickSwitchCamera, #useCamera').forEach(el => {el.disabled=locked;});
+  document.querySelectorAll('.layout-button, .filter, #grainToggle, .timer-option, #timer, #uploadButton, #chooseSong, #mirrorButton, #switchCameraButton, #quickSwitchCamera, #useCamera').forEach(el => {el.disabled=locked;});
 }
 function playPrintFinale() {
   const overlay=$('finishOverlay');
@@ -156,6 +156,7 @@ function playPrintFinale() {
 function refresh() {
   const n = total();
   const filled = count();
+  document.body.dataset.frameColor=state.color;
   $('shotCountLabel').textContent = `${n} little moments`;
   $('poseManifest').textContent = `${n} POSES`;
   $('filmTray').style.setProperty('--shots',String(n));
@@ -670,7 +671,8 @@ document.querySelectorAll('[data-layout]').forEach(button=>button.addEventListen
   if(state.running) return;state.layout=button.dataset.layout;state.retake=null;
   choose('[data-layout]',button);refresh();
 }));
-document.querySelectorAll('[data-color]').forEach(button=>button.addEventListener('click',()=>{state.color=button.dataset.color;choose('[data-color]',button);renderSheet();}));
+document.querySelectorAll('[data-color]').forEach(button=>button.addEventListener('click',()=>{state.color=button.dataset.color;document.body.dataset.frameColor=state.color;choose('[data-color]',button);renderSheet();}));
+document.querySelectorAll('[data-timer]').forEach(button=>button.addEventListener('click',()=>{$('timer').value=button.dataset.timer;choose('[data-timer]',button);}));
 document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{state.filter=button.dataset.filter;choose('[data-filter]',button);setLiveStyles();queueFilterRefresh();}));
 $('grainToggle').addEventListener('change',event=>{state.grain=event.target.checked;setLiveStyles();queueFilterRefresh();toast(state.grain?'Film grain is on.':'Film grain is off.');});
 $('caption').addEventListener('input',renderSheet);
