@@ -28,6 +28,7 @@ const filters = {
 };
 const poses = ['Your favourite smile.', 'A little shy, a little cute.', 'Get close. A little closer.', 'Your best serious face.', 'One for the silly side.', 'One last moment. Just be you.'];
 const momentLabels = ['the first smile', 'a little closer', 'caught laughing', 'our serious face', 'the silly one', 'just like this'];
+const lyricCues = ['once bitten', 'twice shy', 'hold this moment', 'stay for the memory', 'one more smile', 'keep it forever'];
 const poseGuideNames = ['Frame your face', 'Peace by your cheek', 'Make a little heart', 'Stay inside the frame', 'Go a little silly', 'One last natural smile'];
 const state = {layout:'six', color:'cream', filter:'inkwell', photos:Array(6).fill(null), stream:null,
   mode:null, facing:'user', mirrored:true, grain:false, fisheyeStrength:.58, running:false, runId:0, retake:null, capturedAt:null, demoFrame:0};
@@ -38,6 +39,7 @@ let lensRenderer;
 let cameraRequest = 0;
 let printFinalePlayed = false;
 let printStatusTimer;
+let songObjectUrl;
 
 function toast(message) {
   $('toast').textContent = message;
@@ -52,6 +54,21 @@ function updatePoseGuide(index=0) {
   const guide=Math.max(0,Math.min(index,poseGuideNames.length-1));
   $('poseGuideUse').setAttribute('href',`#pose-guide-${guide+1}`);
   $('poseGuideName').textContent=poseGuideNames[guide];
+  $('frameStamp').textContent=`${String(guide+1).padStart(2,'0')} · ${lyricCues[guide].toUpperCase()}`;
+}
+function pauseSong(reset=false) {
+  const track=$('backingTrack');
+  track.pause();
+  if(reset&&track.src) track.currentTime=0;
+  $('songToggle').textContent=track.ended?'PLAY AGAIN':'PLAY';
+  $('songToggle').setAttribute('aria-label','Play selected song');
+}
+async function playSong(reset=false) {
+  const track=$('backingTrack');
+  if(!track.src) return;
+  if(reset) track.currentTime=0;
+  try {await track.play();}
+  catch(error) {toast('Tap PLAY to start your song.');}
 }
 function effectKey() {return `${state.filter}:${state.grain?'grain':'clean'}${state.filter==='fisheye'?`:${state.fisheyeStrength.toFixed(2)}`:''}`;}
 function filteredPreview(photo) {
@@ -127,7 +144,7 @@ function setLensPreview() {
   if(enabled) lensAnimation=requestAnimationFrame(drawLensPreview);
 }
 function lockSettings(locked) {
-  document.querySelectorAll('.layout-button, .filter, #grainToggle, #lensStrength, #timer, #uploadButton, #mirrorButton, #switchCameraButton, #quickSwitchCamera, #useCamera').forEach(el => {el.disabled=locked;});
+  document.querySelectorAll('.layout-button, .filter, #grainToggle, #lensStrength, #timer, #uploadButton, #chooseSong, #mirrorButton, #switchCameraButton, #quickSwitchCamera, #useCamera').forEach(el => {el.disabled=locked;});
 }
 function playPrintFinale() {
   const overlay=$('finishOverlay');
@@ -146,6 +163,7 @@ function playPrintFinale() {
     $('printStatus').textContent='PRINT READY · TAKE YOUR MEMORY';
     $('finishDownload').disabled=false;
     $('againOverlay').disabled=false;
+    pauseSong();
     if('vibrate' in navigator) navigator.vibrate([28,45,55]);
   },wait);
 }
@@ -391,6 +409,7 @@ async function captureSession() {
   if(state.running || !state.mode) return;
   if(state.mode==='camera' && !$('camera').videoWidth) {toast('Your camera is still getting ready. Try again in a moment.');return;}
   state.running=true;
+  playSong(true);
   $('viewfinder').scrollIntoView({behavior:'smooth',block:'center'});
   const id=++state.runId;
   const indices=state.retake!==null?[state.retake]:Array.from({length:total()},(_,i)=>i).filter(i=>!state.photos[i]);
@@ -451,6 +470,7 @@ async function takePhoto(index) {
 }
 function cancelSession(showToast=true) {
   state.runId++;state.running=false;state.retake=null;
+  pauseSong();
   $('countdown').hidden=true;$('poseOverlay').hidden=true;
   lockSettings(false);refresh();
   if(showToast) toast('Session paused. Your captured moments are still here.');
@@ -463,6 +483,7 @@ function selectRetake(index) {
 }
 function resetSession() {
   state.photos=Array(6).fill(null);state.retake=null;state.capturedAt=null;
+  pauseSong(true);
   $('finishOverlay').hidden=true;refresh();
 }
 function drawCover(c,img,x,y,w,h) {
@@ -585,7 +606,7 @@ function renderSheet() {
       for(let petal=0;petal<7;petal++) {const a=petal*Math.PI*2/7;c.beginPath();c.ellipse(x+pw/2+Math.sin(a)*ph*.23,y+ph*.44+Math.cos(a)*ph*.23,ph*.08,ph*.12,-a,0,Math.PI*2);c.stroke();}
       c.fillStyle=dark?'#c4b59d':'#9f8c72';c.textAlign='center';c.font='italic '+Math.round(ph*.08)+'px Editorial, Georgia';c.fillText('a moment waiting to happen',x+pw/2,y+ph*.85);
     }
-    c.fillStyle=ink;c.textAlign='left';c.font='italic 13px Editorial, Georgia';c.fillText(photo?momentLabels[i]:'moment studio',x,y+ph+16);
+    c.fillStyle=ink;c.textAlign='left';c.font='700 13px Arial';c.fillText(photo?lyricCues[i].toUpperCase():'MOMENT STUDIO',x,y+ph+16);
   }
   const bottom=margin+l.rows*(ph+gap+8)-gap-8;
   c.fillStyle=ink;c.textAlign='center';
@@ -698,6 +719,28 @@ document.querySelectorAll('[data-caption]').forEach(button=>button.addEventListe
   $('caption').value=button.dataset.caption;
   renderSheet();
 }));
+$('chooseSong').addEventListener('click',()=>$('songUpload').click());
+$('songUpload').addEventListener('change',event=>{
+  const file=event.target.files?.[0];
+  event.target.value='';
+  if(!file) return;
+  if(songObjectUrl) URL.revokeObjectURL(songObjectUrl);
+  songObjectUrl=URL.createObjectURL(file);
+  const track=$('backingTrack');
+  track.src=songObjectUrl;
+  $('songTitle').textContent=file.name.replace(/\.[^.]+$/,'').slice(0,34).toUpperCase();
+  $('songStatus').textContent='Ready · plays when the session starts';
+  $('songToggle').disabled=false;
+  $('songToggle').textContent='PLAY';
+  toast('Song added locally. It will start with your photo session.');
+});
+$('songToggle').addEventListener('click',()=>{
+  if($('backingTrack').paused) playSong($('backingTrack').ended);
+  else pauseSong();
+});
+$('backingTrack').addEventListener('play',()=>{$('songToggle').textContent='PAUSE';$('songToggle').setAttribute('aria-label','Pause selected song');});
+$('backingTrack').addEventListener('pause',()=>{if(!$('backingTrack').ended)$('songToggle').textContent='PLAY';});
+$('backingTrack').addEventListener('ended',()=>{$('songToggle').textContent='PLAY AGAIN';$('songToggle').setAttribute('aria-label','Play selected song again');});
 $('uploadButton').addEventListener('click',()=>$('photoUpload').click());
 $('photoUpload').addEventListener('change',uploadPhotos);
 $('downloadButton').addEventListener('click',()=>{if(complete())saveCanvas($('photoSheet'),fileName());});
@@ -740,7 +783,7 @@ $('enterBooth').addEventListener('click',event=>{
     $('booth').scrollIntoView({block:'start'});
   },openingTime);
 });
-window.addEventListener('pagehide',()=>{cameraRequest++;state.runId++;state.running=false;stopCamera();cancelAnimationFrame(demoAnimation);cancelAnimationFrame(lensAnimation);clearTimeout(printStatusTimer);});
+window.addEventListener('pagehide',()=>{cameraRequest++;state.runId++;state.running=false;pauseSong();if(songObjectUrl)URL.revokeObjectURL(songObjectUrl);stopCamera();cancelAnimationFrame(demoAnimation);cancelAnimationFrame(lensAnimation);clearTimeout(printStatusTimer);});
 window.addEventListener('pageshow',event=>{if(event.persisted){state.mode=null;state.facing='user';state.mirrored=true;$('startScreen').hidden=false;$('demoCanvas').hidden=true;$('switchCameraButton').hidden=true;$('mirrorButton').hidden=true;$('cameraStatus').textContent='Camera is off';$('cameraStatus').classList.remove('live');lockSettings(false);refresh();if(!document.body.classList.contains('landing-active'))setTimeout(()=>enableCamera('user'),120);}});
 
 // Add depth on pointer devices and gentle entrance motion without affecting touch use.

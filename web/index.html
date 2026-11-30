@@ -86,7 +86,14 @@
         <div class="editorial-settings">
           <div class="setting-row"><label id="frameLabel">FRAME</label><div class="swatches" role="group" aria-labelledby="frameLabel"><button class="swatch active" data-color="cream" style="--swatch:#fffaf0" aria-label="Cream frame" aria-pressed="true"></button><button class="swatch" data-color="rose" style="--swatch:#efd2d2" aria-label="Rose frame" aria-pressed="false"></button><button class="swatch" data-color="sage" style="--swatch:#d9dfcd" aria-label="Sage frame" aria-pressed="false"></button><button class="swatch" data-color="blue" style="--swatch:#d6dfea" aria-label="Blue frame" aria-pressed="false"></button><button class="swatch" data-color="ink" style="--swatch:#353331" aria-label="Ink frame" aria-pressed="false"></button></div></div>
           <div class="editorial-toggles"><label class="grain-control" for="grainToggle"><span><strong>GRAIN</strong><small>film texture</small></span><input id="grainToggle" type="checkbox"><i aria-hidden="true"></i></label><div class="setting-row timer-row"><label for="timer">TIMER</label><select id="timer"><option value="3" selected>3 sec</option><option value="5">5 sec</option><option value="8">8 sec</option></select></div></div>
-          <div class="now-playing"><span>NOW PLAYING</span><strong>LAST CHRISTMAS</strong></div>
+          <div class="now-playing"><span>NOW PLAYING</span><strong id="songTitle">LAST CHRISTMAS · LYRIC MODE</strong></div>
+          <div class="song-control">
+            <button type="button" id="chooseSong"><svg><use href="#i-upload"/></svg> ADD YOUR SONG</button>
+            <button type="button" id="songToggle" disabled aria-label="Play selected song">PLAY</button>
+            <span id="songStatus">Audio stays on this device</span>
+            <input id="songUpload" type="file" accept="audio/*" hidden>
+            <audio id="backingTrack" preload="metadata"></audio>
+          </div>
           <div class="caption-field"><label for="caption">YOUR LINE</label><input id="caption" type="text" value="once bitten, twice shy." maxlength="48" autocomplete="off"><svg aria-hidden="true"><use href="#i-heart"/></svg></div>
           <div class="caption-presets" aria-label="Caption suggestions"><button type="button" data-caption="once bitten, twice shy.">once bitten</button><button type="button" data-caption="little moments, big feelings.">little moments</button><button type="button" data-caption="made with my favourite people.">favourite people</button></div>
         </div>
@@ -139,24 +146,9 @@
           </div>
           <div class="countdown" id="countdown" hidden role="status" aria-live="assertive"></div>
           <div class="flash" id="flash"></div>
-          <div class="finish-overlay" id="finishOverlay" hidden>
-            <div class="finish-card print-finale">
-              <div class="printer-scene" aria-label="Your keepsake is printing">
-                <div class="photo-printer">
-                  <div class="printer-brand"><strong>MOMENT STUDIO</strong><span>PHOTO PRINT SYSTEM</span></div>
-                  <span class="printer-light" aria-hidden="true"></span>
-                  <div class="printer-slot" aria-hidden="true"><i></i></div>
-                  <div class="print-status" id="printStatus" role="status" aria-live="polite">PRINTING YOUR KEEPSAKE</div>
-                </div>
-                <div class="printed-photo"><img id="finishPreview" alt="Your finished photo keepsake"></div>
-                <div class="print-tray" aria-hidden="true"><span>COLLECT YOUR PRINT</span></div>
-              </div>
-              <div class="finish-copy"><span>FRESH FROM THE BOOTH</span><h2>Your memory just dropped.</h2><p>Pick up your keepsake, save it, or step back in for another round.</p><div class="finish-actions"><button id="finishDownload" class="finish-save"><svg><use href="#i-download"/></svg> Save keepsake</button><button id="againOverlay" class="light-button">Take another set</button></div></div>
-            </div>
-          </div>
             <div class="viewfinder-bottom"><span id="viewfinderHint">A good time looks good on you.</span><div class="viewfinder-actions"><button class="text-button use-camera" id="useCamera" hidden>Use my camera</button><button class="camera-switch-button" id="switchCameraButton" title="Switch to rear camera" aria-label="Switch to rear camera" hidden><svg><use href="#i-switch-camera"/></svg><span id="cameraFacingLabel">Rear camera</span></button><button class="round-button" id="mirrorButton" title="Mirror photo" aria-label="Mirror photo" aria-pressed="true" hidden><svg><use href="#i-flip"/></svg></button></div></div>
           </div>
-          <span class="frame-stamp" aria-hidden="true">MOMENT 24 · KEEP THIS ONE</span>
+          <span class="frame-stamp" id="frameStamp" aria-live="polite">01 · ONCE BITTEN</span>
         </div>
         <section class="style-legend" aria-labelledby="filterLabel">
           <div class="style-legend-heading">
@@ -187,6 +179,21 @@
     <div class="afterword"><span class="little-bow" aria-hidden="true">୨୧</span><p>The best memories aren't perfect.<br><em>They're yours.</em></p><span class="afterword-stamp">MADE TOGETHER<br>KEPT FOREVER</span></div>
   </main>
   <footer><span>moment studio, made to keep.</span><span>A little corner of the internet for the people and memories you love.</span><button class="text-button" id="howButton">How it works</button></footer>
+  <div class="finish-overlay" id="finishOverlay" hidden>
+    <div class="finish-card print-finale">
+      <div class="printer-scene" aria-label="Your keepsake is printing">
+        <div class="photo-printer">
+          <div class="printer-brand"><strong>MOMENT STUDIO</strong><span>PHOTO PRINT SYSTEM</span></div>
+          <span class="printer-light" aria-hidden="true"></span>
+          <div class="printer-slot" aria-hidden="true"><i></i></div>
+          <div class="print-status" id="printStatus" role="status" aria-live="polite">PRINTING YOUR KEEPSAKE</div>
+        </div>
+        <div class="printed-photo"><img id="finishPreview" alt="Your finished photo keepsake"></div>
+        <div class="print-tray" aria-hidden="true"><span>COLLECT YOUR PRINT</span></div>
+      </div>
+      <div class="finish-copy"><span>FRESH FROM THE BOOTH</span><h2>Your memory just dropped.</h2><p>Pick up your keepsake, save it, or step back in for another round.</p><div class="finish-actions"><button id="finishDownload" class="finish-save"><svg><use href="#i-download"/></svg> Save keepsake</button><button id="againOverlay" class="light-button">Take another set</button></div></div>
+    </div>
+  </div>
   <dialog id="aboutDialog" class="info-dialog"><button class="close-dialog round-button" aria-label="Close"><svg><use href="#i-close"/></svg></button><span class="dialog-flower">✻</span><h2>Welcome to<br><em>Moment Studio.</em></h2><p>Open the curtain and allow camera access when you're ready. Follow the pink pose guide, tap the large shutter, and the booth will count down through every photo automatically.</p><p>Your newest photo lands in the lower-left thumbnail while the live film rail fills up. Choose an open-source Instagram-style colour look or add Prism, Halation, Fisheye, and Grain as creative effects.</p><p class="privacy-note">Everything happens in your browser. Your camera and photos are never sent to a server. Downloads are saved only when you choose.</p><button class="primary-button close-dialog">Let's make a memory</button></dialog>
   <dialog id="letterDialog" class="letter-dialog"><button class="close-dialog round-button" aria-label="Close"><svg><use href="#i-close"/></svg></button><div id="letterEditor"><span class="eyebrow">A MEMORY, SPECIAL DELIVERY</span><h2>For someone <em>lovely.</em></h2><label for="recipient">To</label><input id="recipient" maxlength="32" placeholder="someone who makes you smile"><label for="letterMessage">A little note</label><textarea id="letterMessage" maxlength="280" rows="3" placeholder="Here's a little piece of today, just for you."></textarea><label for="sender">With love,</label><input id="sender" maxlength="32" placeholder="your name"><button id="sealLetter" class="primary-button"><svg><use href="#i-heart"/></svg> Seal my letter</button></div><div id="sealedLetter" hidden><span class="eyebrow">SOMETHING WORTH KEEPING</span><h2>A little love, <em>enclosed.</em></h2><button id="envelope" class="envelope" aria-label="Open your letter"><span class="envelope-to" id="envelopeTo"></span><span class="stamp">moment<br>studio</span><span class="envelope-fold"></span><span class="wax-seal">♡</span></button><p id="envelopeHint">Tap the seal to open your letter.</p><div id="openLetter" hidden><p id="letterText"></p><img id="letterPhoto" alt="Your photo keepsake"><p id="letterSignature"></p><button id="downloadLetter" class="primary-button"><svg><use href="#i-download"/></svg> Save photo & note</button></div><button id="editLetter" class="text-button">Edit my note</button><p class="letter-footnote">A personal keepsake to download and share yourself.</p></div></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
