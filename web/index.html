@@ -30,11 +30,6 @@
     <symbol id="pose-guide-5" viewBox="0 0 100 75"><ellipse cx="50" cy="31" rx="13" ry="17"/><path d="M36 59c4-9 24-9 28 0M33 35 21 22m12 13L18 31m15 4-6 12m40-12 12-13m-12 13 15-4m-15 4 6 12M44 29h.1M56 29h.1M46 38c3-3 6-3 9 0"/><path d="m17 13 2 4 4 2-4 2-2 4-2-4-4-2 4-2Z"/></symbol>
     <symbol id="pose-guide-6" viewBox="0 0 100 75"><ellipse cx="50" cy="30" rx="13" ry="17"/><path d="M35 60c4-12 26-12 30 0M38 23c5-9 19-10 25 0M44 29h.1M56 29h.1M45 38c3 4 7 4 10 0M22 48c8-7 14-8 20-5m36 5c-8-7-14-8-20-5"/><path d="m76 16 2 4 4 2-4 2-2 4-2-4-4-2 4-2Z"/></symbol>
   </defs></svg>
-  <header class="site-header">
-    <a href="./" class="wordmark" aria-label="Moment Studio home">moment studio<span>✻</span></a>
-    <span class="header-note">for the people and moments worth holding onto.</span>
-    <button class="text-button about-button" id="aboutButton"><svg><use href="#i-heart"/></svg> Made for moments</button>
-  </header>
   <main>
     <section class="intro curtain-landing" aria-labelledby="landingTitle">
       <div class="curtain-scenery" aria-hidden="true">
@@ -74,6 +69,19 @@
       <span class="intro-doodle" aria-hidden="true">♡</span>
     </section>
     <div class="workspace">
+      <aside class="layout-rail" aria-label="Choose a photo layout">
+        <div class="layout-rail-top">
+          <span class="rail-mark" aria-hidden="true">✻</span>
+          <button class="rail-about" id="aboutButton" aria-label="About Moment Studio" title="About Moment Studio"><svg><use href="#i-heart"/></svg></button>
+        </div>
+        <div class="setting-heading layout-rail-heading"><label id="layoutLabel">The layout</label><span id="shotCountLabel">6 little moments</span></div>
+        <div class="layout-options" role="group" aria-labelledby="layoutLabel">
+          <button class="layout-button active" data-layout="six" aria-pressed="true"><span class="layout-icon grid-six"><i></i><i></i><i></i><i></i><i></i><i></i></span><span>Six together</span></button>
+          <button class="layout-button" data-layout="strip" aria-pressed="false"><span class="layout-icon strip-four"><i></i><i></i><i></i><i></i></span><span>Classic strip</span></button>
+          <button class="layout-button" data-layout="four" aria-pressed="false"><span class="layout-icon grid-four"><i></i><i></i><i></i><i></i></span><span>Four of us</span></button>
+        </div>
+        <p class="rail-note">Pick your format.<br>Make it a moment.</p>
+      </aside>
       <section class="booth" id="booth" aria-label="Photo booth">
         <div class="panel-top"><span><svg><use href="#i-camera"/></svg> THE BOOTH</span><span id="cameraStatus" class="camera-status">Camera is off</span></div>
         <div class="viewfinder" id="viewfinder">
@@ -127,6 +135,21 @@
           </div>
           <div class="viewfinder-bottom"><span id="viewfinderHint">A good time looks good on you.</span><div class="viewfinder-actions"><button class="text-button use-camera" id="useCamera" hidden>Use my camera</button><button class="camera-switch-button" id="switchCameraButton" title="Switch to rear camera" aria-label="Switch to rear camera" hidden><svg><use href="#i-switch-camera"/></svg><span id="cameraFacingLabel">Rear camera</span></button><button class="round-button" id="mirrorButton" title="Mirror photo" aria-label="Mirror photo" aria-pressed="true" hidden><svg><use href="#i-flip"/></svg></button></div></div>
         </div>
+        <section class="style-legend" aria-labelledby="filterLabel">
+          <div class="style-legend-heading">
+            <div><span>STYLES</span><strong id="filterLabel">Find your look</strong></div>
+            <span class="swipe-hint" aria-hidden="true">swipe to explore</span>
+          </div>
+          <div class="style-scroll" role="group" aria-labelledby="filterLabel" tabindex="0">
+            <button class="filter active" data-filter="original" aria-pressed="true">Original</button><button class="filter" data-filter="clarendon" aria-pressed="false">Clarendon</button><button class="filter" data-filter="gingham" aria-pressed="false">Gingham</button><button class="filter" data-filter="lark" aria-pressed="false">Lark</button><button class="filter" data-filter="valencia" aria-pressed="false">Valencia</button><button class="filter" data-filter="nashville" aria-pressed="false">Nashville</button><button class="filter" data-filter="f1977" aria-pressed="false">1977</button><button class="filter" data-filter="lofi" aria-pressed="false">Lo-Fi</button><button class="filter" data-filter="xpro2" aria-pressed="false">X-Pro II</button><button class="filter" data-filter="inkwell" aria-pressed="false">Inkwell</button><button class="filter" data-filter="kelvin" aria-pressed="false">Kelvin</button><button class="filter" data-filter="aden" aria-pressed="false">Aden</button>
+            <span class="style-divider" aria-hidden="true"><i></i><small>effects</small></span>
+            <button class="filter" data-filter="prism" aria-pressed="false">Prism</button><button class="filter" data-filter="halation" aria-pressed="false">Halation</button><button class="filter" data-filter="fisheye" aria-pressed="false">Fisheye</button>
+          </div>
+          <div class="style-legend-meta">
+            <p class="filter-source">Colour recipes adapted from <a href="https://github.com/una/CSSgram" target="_blank" rel="noopener noreferrer">CSSgram</a>.</p>
+            <label class="lens-strength-control" id="lensStrengthControl" for="lensStrength" hidden><span><strong>Lens strength</strong><small>Flattering or playful</small></span><input id="lensStrength" type="range" min="35" max="80" value="58"><output id="lensStrengthValue" for="lensStrength">58%</output></label>
+          </div>
+        </section>
         <div class="film-tray" id="filmTray" aria-label="Captured photos"></div>
         <div class="capture-controls">
           <div class="capture-description"><strong id="sessionTitle">Your seat is ready.</strong><span id="sessionDescription">Allow your camera to get started.</span></div>
@@ -139,21 +162,10 @@
       <aside class="keepsake" aria-label="Customize your keepsake">
         <div class="panel-top"><span><svg><use href="#i-spark"/></svg> YOUR KEEPSAKE</span><span class="handwritten">make it yours</span></div>
         <div class="settings">
-          <div class="setting-heading"><label id="layoutLabel">The layout</label><span id="shotCountLabel">6 little moments</span></div>
-          <div class="layout-options" role="group" aria-labelledby="layoutLabel">
-            <button class="layout-button active" data-layout="six" aria-pressed="true"><span class="layout-icon grid-six"><i></i><i></i><i></i><i></i><i></i><i></i></span><span>Six together</span></button>
-            <button class="layout-button" data-layout="strip" aria-pressed="false"><span class="layout-icon strip-four"><i></i><i></i><i></i><i></i></span><span>Classic strip</span></button>
-            <button class="layout-button" data-layout="four" aria-pressed="false"><span class="layout-icon grid-four"><i></i><i></i><i></i><i></i></span><span>Four of us</span></button>
-          </div>
           <div class="setting-row"><label id="frameLabel">Frame colour</label><div class="swatches" role="group" aria-labelledby="frameLabel"><button class="swatch active" data-color="cream" style="--swatch:#fffaf0" aria-label="Cream frame" aria-pressed="true"></button><button class="swatch" data-color="rose" style="--swatch:#efd2d2" aria-label="Rose frame" aria-pressed="false"></button><button class="swatch" data-color="sage" style="--swatch:#d9dfcd" aria-label="Sage frame" aria-pressed="false"></button><button class="swatch" data-color="blue" style="--swatch:#d6dfea" aria-label="Blue frame" aria-pressed="false"></button><button class="swatch" data-color="ink" style="--swatch:#353331" aria-label="Ink frame" aria-pressed="false"></button></div></div>
-          <div class="setting-heading filter-heading"><label id="filterLabel">Instagram-style looks</label><span>12 colour recipes</span></div>
-          <div class="filter-options" role="group" aria-labelledby="filterLabel"><button class="filter active" data-filter="original" aria-pressed="true">Original</button><button class="filter" data-filter="clarendon" aria-pressed="false">Clarendon</button><button class="filter" data-filter="gingham" aria-pressed="false">Gingham</button><button class="filter" data-filter="lark" aria-pressed="false">Lark</button><button class="filter" data-filter="valencia" aria-pressed="false">Valencia</button><button class="filter" data-filter="nashville" aria-pressed="false">Nashville</button><button class="filter" data-filter="f1977" aria-pressed="false">1977</button><button class="filter" data-filter="lofi" aria-pressed="false">Lo-Fi</button><button class="filter" data-filter="xpro2" aria-pressed="false">X-Pro II</button><button class="filter" data-filter="inkwell" aria-pressed="false">Inkwell</button><button class="filter" data-filter="kelvin" aria-pressed="false">Kelvin</button><button class="filter" data-filter="aden" aria-pressed="false">Aden</button></div>
-          <p class="filter-source">Open-source recipes adapted from <a href="https://github.com/una/CSSgram" target="_blank" rel="noopener noreferrer">CSSgram (MIT)</a> and pinned locally for reliable use.</p>
-          <div class="setting-heading creative-heading"><label id="creativeLabel">Creative effects</label><span>play beyond colour</span></div>
-          <div class="filter-options creative-options" role="group" aria-labelledby="creativeLabel"><button class="filter" data-filter="prism" aria-pressed="false">Prism</button><button class="filter" data-filter="halation" aria-pressed="false">Halation</button><button class="filter" data-filter="fisheye" aria-pressed="false">Fisheye</button></div>
           <label class="grain-control" for="grainToggle"><span><strong>Film grain</strong><small>Add texture over any look</small></span><input id="grainToggle" type="checkbox"><i aria-hidden="true"></i></label>
-          <label class="lens-strength-control" id="lensStrengthControl" for="lensStrength" hidden><span><strong>Lens strength</strong><small>Keep it flattering or make it playful</small></span><input id="lensStrength" type="range" min="35" max="80" value="58"><output id="lensStrengthValue" for="lensStrength">58%</output></label>
-          <div class="caption-field"><label for="caption">Words to remember</label><input id="caption" type="text" value="little moments, big feelings." maxlength="48" autocomplete="off"><svg aria-hidden="true"><use href="#i-heart"/></svg></div>
+          <div class="caption-field"><label for="caption">Words to remember</label><input id="caption" type="text" value="once bitten, twice shy." maxlength="48" autocomplete="off"><svg aria-hidden="true"><use href="#i-heart"/></svg></div>
+          <div class="caption-presets" aria-label="Caption suggestions"><button type="button" data-caption="once bitten, twice shy.">once bitten</button><button type="button" data-caption="little moments, big feelings.">little moments</button><button type="button" data-caption="made with my favourite people.">favourite people</button></div>
           <div class="setting-row timer-row"><label for="timer">Time to strike a pose</label><select id="timer"><option value="3" selected>3 seconds</option><option value="5">5 seconds</option><option value="8">8 seconds</option></select></div>
         </div>
         <div class="print-desk">

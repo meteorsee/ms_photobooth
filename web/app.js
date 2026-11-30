@@ -693,6 +693,10 @@ document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListen
 $('grainToggle').addEventListener('change',event=>{state.grain=event.target.checked;setLiveStyles();refresh();toast(state.grain?'Film grain is on.':'Film grain is off.');});
 $('lensStrength').addEventListener('input',event=>{state.fisheyeStrength=Number(event.target.value)/100;$('lensStrengthValue').value=`${event.target.value}%`;setLiveStyles();refresh();});
 $('caption').addEventListener('input',renderSheet);
+document.querySelectorAll('[data-caption]').forEach(button=>button.addEventListener('click',()=>{
+  $('caption').value=button.dataset.caption;
+  renderSheet();
+}));
 $('uploadButton').addEventListener('click',()=>$('photoUpload').click());
 $('photoUpload').addEventListener('change',uploadPhotos);
 $('downloadButton').addEventListener('click',()=>{if(complete())saveCanvas($('photoSheet'),fileName());});
