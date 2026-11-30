@@ -1946,6 +1946,62 @@ body:not(.landing-active).camera-first .viewfinder{aspect-ratio:1/1!important}
   body:not(.landing-active) .style-scroll .filter.active:before{border-color:#0b0b0b}
 }
 
+/* Bilingual control: compact enough to sit beside the persistent camera button. */
+.language-switch{
+  position:fixed;
+  z-index:31;
+  top:18px;
+  right:76px;
+  display:flex;
+  align-items:center;
+  gap:2px;
+  padding:3px;
+  border:1px solid rgba(215,180,95,.82);
+  border-radius:999px;
+  background:rgba(8,39,31,.9);
+  box-shadow:0 8px 24px rgba(0,0,0,.24);
+  backdrop-filter:blur(12px);
+}
+.language-option{
+  min-width:38px;
+  min-height:30px;
+  padding:5px 9px;
+  border:0;
+  border-radius:999px;
+  background:transparent;
+  color:#fff7e4;
+  font:700 11px/1 var(--sans);
+  letter-spacing:.55px;
+  cursor:pointer;
+}
+.language-option:hover{background:rgba(255,247,228,.1)}
+.language-option.active{
+  background:var(--holiday-red,#b72f3a);
+  color:#fff9e9;
+  box-shadow:1px 2px 0 rgba(215,180,95,.55);
+}
+.language-option:focus-visible{outline:2px solid #fff7e4;outline-offset:2px}
+body[data-language="zh-Hant"] .editorial-intro,
+body[data-language="zh-Hant"] .layout-button,
+body[data-language="zh-Hant"] .setting-heading,
+body[data-language="zh-Hant"] .grain-control,
+body[data-language="zh-Hant"] .start-screen,
+body[data-language="zh-Hant"] .finish-copy,
+body[data-language="zh-Hant"] dialog,
+body[data-language="zh-Hant"] footer{font-family:"Microsoft JhengHei","PingFang TC",var(--sans)}
+body[data-language="zh-Hant"] .booth-manifesto{letter-spacing:-1px}
+body[data-language="zh-Hant"] .manifest-memory em{font-family:"Microsoft JhengHei","PingFang TC",serif;font-style:normal;font-weight:800}
+
+@media(max-width:760px){
+  .language-switch{top:12px;right:60px;padding:2px}
+  .language-option{min-width:34px;min-height:30px;padding:5px 7px;font-size:10px}
+}
+
+@media(max-width:430px){
+  .language-switch{right:57px}
+  .language-option{min-width:31px;padding-inline:6px}
+}
+
 /* Holiday edition — a vintage Christmas-card skin over the existing booth. */
 body:not(.landing-active){
   --holiday-pine:#123b2f;
