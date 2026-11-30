@@ -1845,3 +1845,65 @@ body:has(.finish-overlay:not([hidden])){overflow:hidden}
 /* The live view stays clean: posing is left entirely to the people in frame. */
 .pose-guide-art,
 .pose-overlay{display:none!important}
+
+/* Phone-camera composition: a square live crop with its shutter inside the frame. */
+body:not(.landing-active) .booth-manifesto{line-height:.94}
+body:not(.landing-active).camera-first .viewfinder{aspect-ratio:1/1!important}
+.camera-capture-control{
+  position:absolute;
+  z-index:8;
+  left:50%;
+  bottom:18px;
+  transform:translateX(-50%);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.start-screen:not([hidden])~.camera-capture-control{
+  visibility:hidden;
+  pointer-events:none;
+}
+.camera-shutter-button,.camera-stop-button{
+  position:relative;
+  width:72px;
+  height:72px;
+  padding:5px;
+  display:grid;
+  place-items:center;
+  border:2px solid rgba(255,255,255,.95);
+  border-radius:50%;
+  background:rgba(18,18,18,.3);
+  color:#fff;
+  box-shadow:0 5px 22px rgba(0,0,0,.28);
+  backdrop-filter:blur(6px);
+}
+.camera-shutter-button:hover:not(:disabled),.camera-stop-button:hover:not(:disabled){background:rgba(18,18,18,.45);transform:scale(.96)}
+.camera-shutter-button:disabled{opacity:.38}
+.camera-shutter-button .shutter-icon{
+  width:54px;
+  height:54px;
+  border:0;
+  border-radius:50%;
+  background:#fff;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);
+  transition:transform .18s ease,background .18s ease;
+}
+.camera-shutter-button .shutter-icon:after{display:none}
+.camera-shutter-button:hover:not(:disabled) .shutter-icon{transform:scale(.92);background:#fff5f5}
+.camera-shutter-button #captureLabel{
+  position:absolute;
+  width:1px;
+  height:1px;
+  padding:0;
+  margin:-1px;
+  overflow:hidden;
+  clip:rect(0,0,0,0);
+  white-space:nowrap;
+  border:0;
+}
+.camera-stop-button span{width:25px;height:25px;border-radius:6px;background:#d75e60}
+@media(max-width:430px){
+  .camera-capture-control{bottom:15px}
+  .camera-shutter-button,.camera-stop-button{width:66px;height:66px}
+  .camera-shutter-button .shutter-icon{width:50px;height:50px}
+}

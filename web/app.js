@@ -232,6 +232,7 @@ function refresh() {
   $('quickSwitchCamera').disabled=state.mode!=='camera' || state.running;
   ['downloadButton','letterButton','printButton'].forEach(id=>{$(id).disabled=!done || state.running;});
   $('startCapture').disabled=!state.mode || state.running || (done && state.retake===null);
+  $('startCapture').setAttribute('aria-label',state.retake!==null?`Retake photo ${state.retake+1}`:filled?'Continue photo session':'Start photo session');
   $('startCapture').hidden=state.running;
   $('cancelCapture').hidden=!state.running;
   if(!state.running) {
@@ -455,7 +456,7 @@ async function captureSession() {
   }
 }
 async function takePhoto(index) {
-  const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=900;
+  const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=1200;
   const c=canvas.getContext('2d');
   if(state.mode==='demo') {drawDemo(canvas,index*1.7+Math.random());}
   else {
@@ -646,8 +647,8 @@ async function uploadPhotos(event) {
     const photos=await Promise.all(accepted.map(async file=>{
       const url=URL.createObjectURL(file);
       try {
-        const img=await loadImage(url),canvas=document.createElement('canvas');canvas.width=1200;canvas.height=900;
-        drawCover(canvas.getContext('2d'),img,0,0,1200,900);
+        const img=await loadImage(url),canvas=document.createElement('canvas');canvas.width=1200;canvas.height=1200;
+        drawCover(canvas.getContext('2d'),img,0,0,1200,1200);
         const src=canvas.toDataURL('image/jpeg',.94);
         return {src,img:await loadImage(src),demo:false};
       } finally {URL.revokeObjectURL(url);}

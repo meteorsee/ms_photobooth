@@ -98,11 +98,7 @@
           <div class="caption-presets" hidden aria-label="Caption suggestions"><button type="button" data-caption="once bitten, twice shy.">once bitten</button><button type="button" data-caption="little moments, big feelings.">little moments</button><button type="button" data-caption="made with my favourite people.">favourite people</button></div>
         </div>
         <div class="film-tray" id="filmTray" aria-label="Captured photos"></div>
-        <div class="capture-controls">
-          <div class="capture-description"><strong id="sessionTitle">READY?</strong><span id="sessionDescription">Camera starts when you enter.</span></div>
-          <button id="startCapture" class="primary-button shutter" disabled><span class="shutter-icon"></span><span id="captureLabel">START</span></button>
-          <button id="cancelCapture" class="outline-button" hidden>Cancel session</button>
-        </div>
+        <div class="capture-description" hidden><strong id="sessionTitle">READY?</strong><span id="sessionDescription">Camera starts when you enter.</span></div>
         <div class="booth-bottom"><span><svg><use href="#i-heart"/></svg> Photos stay on your device.</span><button id="uploadButton" class="text-button"><svg><use href="#i-upload"/></svg> Use my photos</button></div>
         <input id="photoUpload" type="file" accept="image/*" multiple hidden>
       </aside>
@@ -113,8 +109,8 @@
           <span class="film-perforation film-perforation-right" aria-hidden="true"></span>
           <div class="viewfinder" id="viewfinder">
           <video id="camera" autoplay muted playsinline></video>
-          <canvas id="demoCanvas" width="1200" height="900" hidden></canvas>
-          <canvas id="lensCanvas" width="720" height="540" hidden aria-hidden="true"></canvas>
+          <canvas id="demoCanvas" width="1200" height="1200" hidden></canvas>
+          <canvas id="lensCanvas" width="720" height="720" hidden aria-hidden="true"></canvas>
           <div class="filter-wash" aria-hidden="true"></div>
           <div class="viewfinder-lines" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
           <div class="start-screen" id="startScreen">
@@ -142,6 +138,10 @@
             <button class="latest-thumbnail" id="latestThumbnail" disabled aria-label="No photos captured yet"><img id="latestThumbnailImage" alt="Latest captured photo" hidden><span id="latestThumbnailEmpty">00</span></button>
             <button class="quick-shutter" id="quickShutter" disabled aria-label="Start photo session"><span></span></button>
             <button class="quick-switch" id="quickSwitchCamera" disabled aria-label="Switch camera"><svg><use href="#i-switch-camera"/></svg></button>
+          </div>
+          <div class="camera-capture-control" aria-label="Photo shutter controls">
+            <button id="startCapture" class="camera-shutter-button" disabled aria-label="Start photo session"><span class="shutter-icon" aria-hidden="true"></span><span id="captureLabel">START</span></button>
+            <button id="cancelCapture" class="camera-stop-button" aria-label="Cancel photo session" hidden><span aria-hidden="true"></span></button>
           </div>
           <div class="countdown" id="countdown" hidden role="status" aria-live="assertive"></div>
           <div class="flash" id="flash"></div>
