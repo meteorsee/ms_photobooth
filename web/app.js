@@ -29,7 +29,7 @@ const filters = {
 const poses = ['Your favourite smile.', 'A little shy, a little cute.', 'Get close. A little closer.', 'Your best serious face.', 'One for the silly side.', 'One last moment. Just be you.'];
 const momentLabels = ['the first smile', 'a little closer', 'caught laughing', 'our serious face', 'the silly one', 'just like this'];
 const poseGuideNames = ['Frame your face', 'Peace by your cheek', 'Make a little heart', 'Stay inside the frame', 'Go a little silly', 'One last natural smile'];
-const state = {layout:'six', color:'cream', filter:'original', photos:Array(6).fill(null), stream:null,
+const state = {layout:'six', color:'cream', filter:'inkwell', photos:Array(6).fill(null), stream:null,
   mode:null, facing:'user', mirrored:true, grain:false, fisheyeStrength:.58, running:false, runId:0, retake:null, capturedAt:null, demoFrame:0};
 let toastTimeout;
 let demoAnimation;
@@ -153,6 +153,7 @@ function refresh() {
   const n = total();
   const filled = count();
   $('shotCountLabel').textContent = `${n} little moments`;
+  $('poseManifest').textContent = `${n} POSES`;
   $('filmTray').style.setProperty('--shots',String(n));
   $('filmTray').replaceChildren();
   for(let i=0;i<n;i++) {
@@ -225,9 +226,9 @@ function refresh() {
       $('sessionDescription').textContent='Tap a photo to retake it, or save your keepsake.';
       $('captureLabel').textContent='All moments captured';
     } else {
-      $('sessionTitle').textContent=filled?`${filled} down, ${n-filled} little moments to go.`:'Your seat is ready.';
-      $('sessionDescription').textContent=state.mode?`One click. ${n-filled} photos. All the good feelings.`:'Allow your camera, or use your own photos.';
-      $('captureLabel').textContent=filled?'Continue photo session':'Start photo session';
+      $('sessionTitle').textContent=filled?`${filled} DOWN · ${n-filled} TO GO`:'READY?';
+      $('sessionDescription').textContent=state.mode?'One click starts the whole strip.':'Allow your camera, or use your own photos.';
+      $('captureLabel').textContent=filled?'CONTINUE':'START';
     }
     $('finishOverlay').hidden=!showFinale;
   }
