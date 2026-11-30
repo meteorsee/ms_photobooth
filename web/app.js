@@ -106,24 +106,52 @@ function lockSettings(locked) {
 }
 function playPrintFinale() {
   const overlay=$('finishOverlay');
+  const preview=$('finishPreview');
+  const paperFrame=preview.parentElement;
+  const tray=overlay.querySelector('.print-tray');
   clearTimeout(printStatusTimer);
   $('finishDownload').disabled=true;
   $('againOverlay').disabled=true;
   $('printStatus').textContent='PRINTING YOUR KEEPSAKE';
   overlay.classList.remove('printing','print-ready');
-  void overlay.offsetWidth;
+  preview.style.removeProperty('max-height');
+  preview.style.removeProperty('--paper-feed-y');
+  preview.style.removeProperty('--paper-drop-y');
   overlay.classList.add('printing');
-  const wait=window.matchMedia('(prefers-reduced-motion:reduce)').matches?0:5400;
-  printStatusTimer=setTimeout(()=>{
-    if(overlay.hidden) return;
+  const positionPaper=()=>{
+    const frameTop=paperFrame.getBoundingClientRect().top;
+    const trayTop=tray.getBoundingClientRect().top;
+    const trayDepth=Math.min(44,tray.offsetHeight*.58);
+    const available=Math.max(150,trayTop-frameTop+trayDepth);
+    const finalDrop=Math.max(42,Math.min(64,available*.15));
+    preview.style.maxHeight=`${Math.max(108,available-finalDrop)}px`;
+    void preview.offsetHeight;
+    const paperHeight=preview.offsetHeight;
+    const dropY=Math.max(finalDrop,available-paperHeight);
+    const feedY=Math.max(0,dropY-finalDrop);
+    preview.style.setProperty('--paper-feed-y',`${feedY}px`);
+    preview.style.setProperty('--paper-drop-y',`${dropY}px`);
+  };
+  const begin=()=>requestAnimationFrame(()=>{
+    positionPaper();
     overlay.classList.remove('printing');
-    overlay.classList.add('print-ready');
-    $('printStatus').textContent='PRINT READY · TAKE YOUR MEMORY';
-    $('finishDownload').disabled=false;
-    $('againOverlay').disabled=false;
-    pauseSong();
-    if('vibrate' in navigator) navigator.vibrate([28,45,55]);
-  },wait);
+    void overlay.offsetWidth;
+    overlay.classList.add('printing');
+    const wait=window.matchMedia('(prefers-reduced-motion:reduce)').matches?0:5600;
+    printStatusTimer=setTimeout(()=>{
+      if(overlay.hidden) return;
+      overlay.classList.remove('printing');
+      overlay.classList.add('print-ready');
+      requestAnimationFrame(positionPaper);
+      $('printStatus').textContent='PRINT READY · TAKE YOUR MEMORY';
+      $('finishDownload').disabled=false;
+      $('againOverlay').disabled=false;
+      pauseSong();
+      if('vibrate' in navigator) navigator.vibrate([28,45,55]);
+    },wait);
+  });
+  if(preview.complete&&preview.naturalWidth) begin();
+  else preview.addEventListener('load',begin,{once:true});
 }
 function refresh() {
   const n = total();
