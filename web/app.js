@@ -23,23 +23,21 @@ const filters = {
   kelvin:'sepia(.15) contrast(1.5) brightness(.9) hue-rotate(-10deg)',
   aden:'hue-rotate(-20deg) contrast(.9) saturate(.85) brightness(1.2)',
   prism:'contrast(1.16) saturate(1.5) brightness(1.04)',
-  halation:'brightness(1.1) contrast(1.06) saturate(1.38)',
-  fisheye:'contrast(1.14) saturate(1.24) brightness(1.04)'
+  halation:'brightness(1.1) contrast(1.06) saturate(1.38)'
 };
 const poses = ['Your favourite smile.', 'A little shy, a little cute.', 'Get close. A little closer.', 'Your best serious face.', 'One for the silly side.', 'One last moment. Just be you.'];
 const momentLabels = ['the first smile', 'a little closer', 'caught laughing', 'our serious face', 'the silly one', 'just like this'];
 const lyricCues = ['once bitten', 'and twice shy', 'I keep my distance', 'but you still catch my eye', 'tell me, baby', 'do you recognise me?'];
 const poseGuideNames = ['Frame your face', 'Peace by your cheek', 'Make a little heart', 'Stay inside the frame', 'Go a little silly', 'One last natural smile'];
 const state = {layout:'six', color:'cream', filter:'inkwell', photos:Array(6).fill(null), stream:null,
-  mode:null, facing:'user', mirrored:true, grain:false, fisheyeStrength:.58, running:false, runId:0, retake:null, capturedAt:null, demoFrame:0};
+  mode:null, facing:'user', mirrored:true, grain:false, running:false, runId:0, retake:null, capturedAt:null, demoFrame:0};
 let toastTimeout;
 let demoAnimation;
-let lensAnimation;
-let lensRenderer;
 let cameraRequest = 0;
 let printFinalePlayed = false;
 let printStatusTimer;
 let songObjectUrl;
+let filterRefreshTimer;
 
 function toast(message) {
   $('toast').textContent = message;
@@ -70,7 +68,7 @@ async function playSong(reset=false) {
   try {await track.play();}
   catch(error) {toast('Tap PLAY to start your song.');}
 }
-function effectKey() {return `${state.filter}:${state.grain?'grain':'clean'}${state.filter==='fisheye'?`:${state.fisheyeStrength.toFixed(2)}`:''}`;}
+function effectKey() {return `${state.filter}:${state.grain?'grain':'clean'}`;}
 function filteredPreview(photo) {
   if(!photo) return '';
   const key=effectKey();
@@ -94,57 +92,17 @@ function choose(group, button) {
 function setLiveStyles() {
   $('camera').style.filter = filters[state.filter];
   $('demoCanvas').style.filter = filters[state.filter];
-  $('lensCanvas').style.filter = filters[state.filter];
   $('viewfinder').dataset.filter=state.filter;
   $('camera').classList.toggle('mirrored',state.mirrored);
-  $('viewfinder').classList.toggle('effect-fisheye',state.filter==='fisheye');
   $('viewfinder').classList.toggle('effect-halation',state.filter==='halation');
   $('viewfinder').classList.toggle('effect-grain',state.grain);
-  setLensPreview();
 }
-function createLensShader(gl,type,source) {
-  const shader=gl.createShader(type);gl.shaderSource(shader,source);gl.compileShader(shader);
-  if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader)||'Lens shader failed to compile.');
-  return shader;
-}
-function getLensRenderer() {
-  if(lensRenderer!==undefined) return lensRenderer;
-  const canvas=$('lensCanvas'),gl=canvas.getContext('webgl',{alpha:false,antialias:true,preserveDrawingBuffer:false});
-  if(!gl) {lensRenderer=null;return null;}
-  try {
-    const vertex=createLensShader(gl,gl.VERTEX_SHADER,'attribute vec2 a_position;varying vec2 v_uv;void main(){v_uv=(a_position+1.0)*0.5;gl_Position=vec4(a_position,0.0,1.0);}');
-    const fragment=createLensShader(gl,gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 v_uv;uniform sampler2D u_texture;uniform vec2 u_crop;uniform float u_strength;uniform float u_mirror;void main(){vec2 p=v_uv*2.0-1.0;float r=length(p);if(r<1.0&&r>0.0001){float sourceR=r*(1.0-u_strength*pow(1.0-r,2.0));p*=sourceR/r;}vec2 uv=(p+1.0)*0.5;uv=(uv-0.5)*u_crop+0.5;uv.y=1.0-uv.y;if(u_mirror>0.5)uv.x=1.0-uv.x;vec4 color=texture2D(u_texture,uv);float vignette=smoothstep(0.7,1.12,r);color.rgb*=1.0-vignette*0.27;gl_FragColor=color;}');
-    const program=gl.createProgram();gl.attachShader(program,vertex);gl.attachShader(program,fragment);gl.linkProgram(program);
-    if(!gl.getProgramParameter(program,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program)||'Lens program failed to link.');
-    const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
-    const texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-    lensRenderer={gl,program,texture,position:gl.getAttribLocation(program,'a_position'),crop:gl.getUniformLocation(program,'u_crop'),strength:gl.getUniformLocation(program,'u_strength'),mirror:gl.getUniformLocation(program,'u_mirror')};
-  } catch(error) {lensRenderer=null;}
-  return lensRenderer;
-}
-function drawLensPreview() {
-  if(state.filter!=='fisheye'||!['camera','demo'].includes(state.mode)) return;
-  const renderer=getLensRenderer(),canvas=$('lensCanvas');
-  if(!renderer) {canvas.hidden=true;return;}
-  const source=state.mode==='camera'?$('camera'):$('demoCanvas');
-  const sourceWidth=source.videoWidth||source.width,sourceHeight=source.videoHeight||source.height;
-  if(sourceWidth&&sourceHeight) {
-    const {gl,program,texture}=renderer,targetAspect=canvas.width/canvas.height,sourceAspect=sourceWidth/sourceHeight;
-    let cropX=1,cropY=1;if(sourceAspect>targetAspect)cropX=targetAspect/sourceAspect;else cropY=sourceAspect/targetAspect;
-    gl.viewport(0,0,canvas.width,canvas.height);gl.useProgram(program);gl.bindTexture(gl.TEXTURE_2D,texture);
-    try {gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);} catch(error) {lensAnimation=requestAnimationFrame(drawLensPreview);return;}
-    gl.enableVertexAttribArray(renderer.position);gl.vertexAttribPointer(renderer.position,2,gl.FLOAT,false,0,0);gl.uniform2f(renderer.crop,cropX,cropY);gl.uniform1f(renderer.strength,state.fisheyeStrength);gl.uniform1f(renderer.mirror,state.mode==='camera'&&state.mirrored?1:0);gl.drawArrays(gl.TRIANGLES,0,6);
-  }
-  lensAnimation=requestAnimationFrame(drawLensPreview);
-}
-function setLensPreview() {
-  cancelAnimationFrame(lensAnimation);
-  const enabled=state.filter==='fisheye'&&['camera','demo'].includes(state.mode)&&Boolean(getLensRenderer());
-  $('lensCanvas').hidden=!enabled;
-  if(enabled) lensAnimation=requestAnimationFrame(drawLensPreview);
+function queueFilterRefresh() {
+  clearTimeout(filterRefreshTimer);
+  filterRefreshTimer=setTimeout(refresh,40);
 }
 function lockSettings(locked) {
-  document.querySelectorAll('.layout-button, .filter, #grainToggle, #lensStrength, #timer, #uploadButton, #chooseSong, #mirrorButton, #switchCameraButton, #quickSwitchCamera, #useCamera').forEach(el => {el.disabled=locked;});
+  document.querySelectorAll('.layout-button, .filter, #grainToggle, #timer, #uploadButton, #chooseSong, #mirrorButton, #switchCameraButton, #quickSwitchCamera, #useCamera').forEach(el => {el.disabled=locked;});
 }
 function playPrintFinale() {
   const overlay=$('finishOverlay');
@@ -177,7 +135,6 @@ function refresh() {
   for(let i=0;i<n;i++) {
     const button=document.createElement('button');
     button.className='film-frame'+(state.photos[i]?' captured':'')+(state.retake===i?' current':'');
-    button.classList.toggle('effect-fisheye',state.filter==='fisheye');
     button.classList.toggle('effect-halation',state.filter==='halation');
     button.classList.toggle('effect-grain',state.grain);
     button.disabled=state.running || !state.photos[i];
@@ -212,7 +169,6 @@ function refresh() {
   const done=complete();
   const showFinale=done && state.retake===null && !state.running;
   $('viewfinder').classList.toggle('session-complete',done);
-  $('lensStrengthControl').hidden=state.filter!=='fisheye';
   $('cameraConsole').hidden=!['camera','demo'].includes(state.mode);
   $('poseGuideArt').hidden=!['camera','demo'].includes(state.mode) || done;
   if(!state.running) updatePoseGuide(Math.min(filled,n-1));
@@ -496,30 +452,6 @@ function drawBow(c,x,y,size,color) {
   c.save();c.translate(x,y);c.scale(size/100,size/100);c.strokeStyle=color;c.lineWidth=4;
   c.beginPath();c.moveTo(0,0);c.bezierCurveTo(-75,-65,-75,45,0,0);c.bezierCurveTo(75,-65,75,45,0,0);c.moveTo(0,0);c.quadraticCurveTo(-6,24,-25,38);c.moveTo(0,0);c.quadraticCurveTo(7,23,24,35);c.stroke();c.restore();
 }
-function drawFisheye(c,img,x,y,w,h) {
-  const width=Math.max(1,Math.round(w)),height=Math.max(1,Math.round(h));
-  const source=document.createElement('canvas');source.width=width;source.height=height;
-  const sourceContext=source.getContext('2d',{willReadFrequently:true});sourceContext.filter=filters.fisheye;drawCover(sourceContext,img,0,0,width,height);
-  const input=sourceContext.getImageData(0,0,width,height),output=sourceContext.createImageData(width,height),src=input.data,dst=output.data;
-  const halfW=width/2,halfH=height/2,strength=state.fisheyeStrength;
-  for(let py=0;py<height;py++) {
-    const ny=(py+.5-halfH)/halfH;
-    for(let px=0;px<width;px++) {
-      const nx=(px+.5-halfW)/halfW,r=Math.hypot(nx,ny);
-      const mappedR=r<1?r*(1-strength*(1-r)*(1-r)):r;
-      const ratio=r>.0001?mappedR/r:1;
-      const sx=Math.max(0,Math.min(width-1,(nx*ratio*.5+.5)*width-.5));
-      const sy=Math.max(0,Math.min(height-1,(ny*ratio*.5+.5)*height-.5));
-      const x0=Math.floor(sx),y0=Math.floor(sy),x1=Math.min(width-1,x0+1),y1=Math.min(height-1,y0+1),fx=sx-x0,fy=sy-y0;
-      const i00=(y0*width+x0)*4,i10=(y0*width+x1)*4,i01=(y1*width+x0)*4,i11=(y1*width+x1)*4,out=(py*width+px)*4;
-      for(let channel=0;channel<4;channel++) dst[out+channel]=src[i00+channel]*(1-fx)*(1-fy)+src[i10+channel]*fx*(1-fy)+src[i01+channel]*(1-fx)*fy+src[i11+channel]*fx*fy;
-    }
-  }
-  c.putImageData(output,Math.round(x),Math.round(y));
-  c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
-  const vignette=c.createRadialGradient(x+w/2,y+h/2,w*.18,x+w/2,y+h/2,w*.7);vignette.addColorStop(0,'rgba(255,255,255,0)');vignette.addColorStop(.72,'rgba(255,255,255,0)');vignette.addColorStop(1,'rgba(12,13,17,.28)');c.fillStyle=vignette;c.fillRect(x,y,w,h);
-  c.strokeStyle='rgba(225,242,246,.16)';c.lineWidth=Math.max(2,w*.007);c.beginPath();c.ellipse(x+w/2,y+h/2,w*.488,h*.488,0,0,Math.PI*2);c.stroke();c.restore();
-}
 function drawHalation(c,x,y,w,h) {
   c.save();c.globalCompositeOperation='screen';
   const glow=c.createRadialGradient(x+w*.72,y+h*.22,0,x+w*.72,y+h*.22,w*.58);
@@ -528,7 +460,7 @@ function drawHalation(c,x,y,w,h) {
   c.strokeStyle='rgba(191,54,58,.24)';c.lineWidth=Math.max(10,w*.024);c.strokeRect(x,y,w,h);c.restore();
 }
 function drawAtmosphere(c,x,y,w,h) {
-  if(['original','fisheye','inkwell','halation','prism'].includes(state.filter)) return;
+  if(['original','inkwell','halation','prism'].includes(state.filter)) return;
   c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
   if(state.filter==='clarendon') {
     c.globalCompositeOperation='overlay';c.globalAlpha=.2;c.fillStyle='#7fbbe3';c.fillRect(x,y,w,h);
@@ -580,8 +512,7 @@ function drawGrain(c,x,y,w,h,amount=.13) {
 }
 function drawPhotoEffect(c,img,x,y,w,h) {
   c.save();c.filter=filters[state.filter];
-  if(state.filter==='fisheye') drawFisheye(c,img,x,y,w,h);
-  else drawCover(c,img,x,y,w,h);
+  drawCover(c,img,x,y,w,h);
   c.restore();
   drawAtmosphere(c,x,y,w,h);
   if(state.filter==='prism') drawPrism(c,x,y,w,h);
@@ -712,9 +643,8 @@ document.querySelectorAll('[data-layout]').forEach(button=>button.addEventListen
   choose('[data-layout]',button);refresh();
 }));
 document.querySelectorAll('[data-color]').forEach(button=>button.addEventListener('click',()=>{state.color=button.dataset.color;choose('[data-color]',button);renderSheet();}));
-document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{state.filter=button.dataset.filter;choose('[data-filter]',button);setLiveStyles();refresh();}));
-$('grainToggle').addEventListener('change',event=>{state.grain=event.target.checked;setLiveStyles();refresh();toast(state.grain?'Film grain is on.':'Film grain is off.');});
-$('lensStrength').addEventListener('input',event=>{state.fisheyeStrength=Number(event.target.value)/100;$('lensStrengthValue').value=`${event.target.value}%`;setLiveStyles();refresh();});
+document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{state.filter=button.dataset.filter;choose('[data-filter]',button);setLiveStyles();queueFilterRefresh();}));
+$('grainToggle').addEventListener('change',event=>{state.grain=event.target.checked;setLiveStyles();queueFilterRefresh();toast(state.grain?'Film grain is on.':'Film grain is off.');});
 $('caption').addEventListener('input',renderSheet);
 document.querySelectorAll('[data-caption]').forEach(button=>button.addEventListener('click',()=>{
   $('caption').value=button.dataset.caption;
@@ -753,7 +683,7 @@ $('printButton').addEventListener('click',()=>{
   printWindow.document.close();const img=printWindow.document.querySelector('img');
   img.onload=()=>{printWindow.focus();printWindow.print();};img.src=$('photoSheet').toDataURL('image/png');
 });
-['aboutButton','heroHowButton','howButton'].forEach(id=>$(id).addEventListener('click',()=>$('aboutDialog').showModal()));
+['aboutButton','howButton'].forEach(id=>$(id).addEventListener('click',()=>$('aboutDialog').showModal()));
 document.querySelectorAll('.close-dialog').forEach(button=>button.addEventListener('click',()=>button.closest('dialog').close()));
 document.querySelectorAll('dialog').forEach(dialog=>dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}}));
 $('letterButton').addEventListener('click',()=>{if(!complete())return;$('letterEditor').hidden=false;$('sealedLetter').hidden=true;$('letterDialog').showModal();});
@@ -768,24 +698,8 @@ $('sealLetter').addEventListener('click',()=>{
 $('envelope').addEventListener('click',()=>{$('envelope').classList.add('opened');$('envelopeHint').hidden=true;$('openLetter').hidden=false;});
 $('editLetter').addEventListener('click',()=>{$('letterEditor').hidden=false;$('sealedLetter').hidden=true;});
 $('downloadLetter').addEventListener('click',saveLetter);
-let curtainOpening=false;
-$('enterBooth').addEventListener('click',event=>{
-  event.preventDefault();
-  if(curtainOpening) return;
-  curtainOpening=true;
-  document.body.classList.add('curtain-opening');
-  $('enterBooth').setAttribute('aria-disabled','true');
-  enableCamera('user');
-  const openingTime=window.matchMedia('(prefers-reduced-motion:reduce)').matches?80:1250;
-  setTimeout(()=>{
-    document.body.classList.remove('landing-active','curtain-opening');
-    curtainOpening=false;
-    $('enterBooth').removeAttribute('aria-disabled');
-    $('booth').scrollIntoView({block:'start'});
-  },openingTime);
-});
-window.addEventListener('pagehide',()=>{cameraRequest++;state.runId++;state.running=false;pauseSong();if(songObjectUrl)URL.revokeObjectURL(songObjectUrl);stopCamera();cancelAnimationFrame(demoAnimation);cancelAnimationFrame(lensAnimation);clearTimeout(printStatusTimer);});
-window.addEventListener('pageshow',event=>{if(event.persisted){state.mode=null;state.facing='user';state.mirrored=true;$('startScreen').hidden=false;$('demoCanvas').hidden=true;$('switchCameraButton').hidden=true;$('mirrorButton').hidden=true;$('cameraStatus').textContent='Camera is off';$('cameraStatus').classList.remove('live');lockSettings(false);refresh();if(!document.body.classList.contains('landing-active'))setTimeout(()=>enableCamera('user'),120);}});
+window.addEventListener('pagehide',()=>{cameraRequest++;state.runId++;state.running=false;pauseSong();if(songObjectUrl)URL.revokeObjectURL(songObjectUrl);stopCamera();cancelAnimationFrame(demoAnimation);clearTimeout(filterRefreshTimer);clearTimeout(printStatusTimer);});
+window.addEventListener('pageshow',event=>{if(event.persisted){state.mode=null;state.facing='user';state.mirrored=true;$('startScreen').hidden=false;$('demoCanvas').hidden=true;$('switchCameraButton').hidden=true;$('mirrorButton').hidden=true;$('cameraStatus').textContent='Camera is off';$('cameraStatus').classList.remove('live');lockSettings(false);refresh();setTimeout(()=>enableCamera('user'),120);}});
 
 // Add depth on pointer devices and gentle entrance motion without affecting touch use.
 if(window.matchMedia('(hover:hover) and (pointer:fine)').matches) {
@@ -801,19 +715,11 @@ if(window.matchMedia('(hover:hover) and (pointer:fine)').matches) {
     });
   });
 }
-const revealItems=document.querySelectorAll('.booth,.keepsake,.afterword');
-if('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion:reduce)').matches) {
-  document.body.classList.add('js-enhanced');
-  revealItems.forEach(item=>item.classList.add('reveal-item'));
-  const revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
-    if(entry.isIntersecting){entry.target.classList.add('revealed');revealObserver.unobserve(entry.target);}
-  }),{threshold:.08});
-  revealItems.forEach(item=>revealObserver.observe(item));
-}
 document.addEventListener('keydown',event=>{
   if(event.code==='Space' && !['INPUT','TEXTAREA','SELECT','BUTTON'].includes(document.activeElement.tagName) && !document.querySelector('dialog[open]')) {
     if(!$('startCapture').disabled) {event.preventDefault();captureSession();}
   }
 });
 refresh();
+setTimeout(()=>enableCamera('user'),80);
 document.fonts.ready.then(renderSheet);
