@@ -75,7 +75,7 @@
           <button class="rail-about" id="aboutButton" aria-label="About Moment Studio" title="About Moment Studio"><svg><use href="#i-camera"/></svg></button>
         </div>
         <span class="editorial-star" aria-hidden="true">★</span>
-        <h1 class="booth-manifesto"><span id="poseManifest">6 POSES</span><br>1 SONG<br>2 STRIPS</h1>
+        <h1 class="booth-manifesto"><span id="poseManifest">6 POSES</span><br>1 MEMORY<br>2 STRIPS</h1>
         <p class="editorial-intro">One little booth for all the faces, feelings, and almost-perfect moments you want to remember.</p>
         <div class="setting-heading layout-rail-heading"><label id="layoutLabel">PICK A LAYOUT</label><span id="shotCountLabel">6 little moments</span></div>
         <div class="layout-options" role="group" aria-labelledby="layoutLabel">
@@ -86,16 +86,16 @@
         <div class="editorial-settings">
           <div class="setting-row"><label id="frameLabel">FRAME</label><div class="swatches" role="group" aria-labelledby="frameLabel"><button class="swatch active" data-color="cream" style="--swatch:#fffaf0" aria-label="Cream frame" aria-pressed="true"></button><button class="swatch" data-color="rose" style="--swatch:#efd2d2" aria-label="Rose frame" aria-pressed="false"></button><button class="swatch" data-color="sage" style="--swatch:#d9dfcd" aria-label="Sage frame" aria-pressed="false"></button><button class="swatch" data-color="blue" style="--swatch:#d6dfea" aria-label="Blue frame" aria-pressed="false"></button><button class="swatch" data-color="ink" style="--swatch:#353331" aria-label="Ink frame" aria-pressed="false"></button></div></div>
           <div class="editorial-toggles"><label class="grain-control" for="grainToggle"><span><strong>GRAIN</strong><small>film texture</small></span><input id="grainToggle" type="checkbox"><i aria-hidden="true"></i></label><div class="setting-row timer-row"><label for="timer">TIMER</label><select id="timer"><option value="3" selected>3 sec</option><option value="5">5 sec</option><option value="8">8 sec</option></select></div></div>
-          <div class="now-playing"><span>NOW PLAYING</span><strong id="songTitle">LAST CHRISTMAS · LYRIC MODE</strong></div>
-          <div class="song-control">
+          <div class="now-playing" hidden><span>NOW PLAYING</span><strong id="songTitle">LAST CHRISTMAS · LYRIC MODE</strong></div>
+          <div class="song-control" hidden>
             <button type="button" id="chooseSong"><svg><use href="#i-upload"/></svg> ADD YOUR SONG</button>
             <button type="button" id="songToggle" disabled aria-label="Play selected song">PLAY</button>
             <span id="songStatus">Audio stays on this device</span>
             <input id="songUpload" type="file" accept="audio/*" hidden>
             <audio id="backingTrack" preload="metadata"></audio>
           </div>
-          <div class="caption-field"><label for="caption">YOUR LINE</label><input id="caption" type="text" value="once bitten, twice shy." maxlength="48" autocomplete="off"><svg aria-hidden="true"><use href="#i-heart"/></svg></div>
-          <div class="caption-presets" aria-label="Caption suggestions"><button type="button" data-caption="once bitten, twice shy.">once bitten</button><button type="button" data-caption="little moments, big feelings.">little moments</button><button type="button" data-caption="made with my favourite people.">favourite people</button></div>
+          <div class="caption-field" hidden><label for="caption">YOUR LINE</label><input id="caption" type="text" value="once bitten, twice shy." maxlength="48" autocomplete="off"><svg aria-hidden="true"><use href="#i-heart"/></svg></div>
+          <div class="caption-presets" hidden aria-label="Caption suggestions"><button type="button" data-caption="once bitten, twice shy.">once bitten</button><button type="button" data-caption="little moments, big feelings.">little moments</button><button type="button" data-caption="made with my favourite people.">favourite people</button></div>
         </div>
         <div class="film-tray" id="filmTray" aria-label="Captured photos"></div>
         <div class="capture-controls">
@@ -108,7 +108,6 @@
       </aside>
       <section class="booth" id="booth" aria-label="Photo booth">
         <div class="panel-top"><span><svg><use href="#i-camera"/></svg> THE BOOTH</span><span id="cameraStatus" class="camera-status">Camera is off</span></div>
-        <span class="camera-stage-label">cute online photobooth</span>
         <div class="camera-frame-shell">
           <span class="film-perforation film-perforation-left" aria-hidden="true"></span>
           <span class="film-perforation film-perforation-right" aria-hidden="true"></span>
@@ -129,7 +128,7 @@
           <div class="camera-error" id="cameraError" hidden role="status"></div>
           <span class="viewfinder-brand" aria-hidden="true">moment studio</span>
           <span class="viewfinder-mode" id="viewfinderMode" hidden>LIVE VIEW</span>
-          <div class="pose-overlay" id="poseOverlay" hidden><span id="poseCount">POSE 1 OF 6</span><p id="poseText">Your favourite smile.</p></div>
+          <div class="pose-overlay" id="poseOverlay" hidden aria-hidden="true"><span id="poseCount">POSE 1 OF 6</span><p id="poseText">Your favourite smile.</p></div>
           <div class="pose-guide-art" id="poseGuideArt" hidden aria-hidden="true">
             <span>POSE GUIDE</span>
             <svg viewBox="0 0 100 75"><use id="poseGuideUse" href="#pose-guide-1"/></svg>
@@ -152,7 +151,7 @@
         </div>
         <section class="style-legend" aria-labelledby="filterLabel">
           <div class="style-legend-heading">
-            <div><span>FILTERS</span><strong id="filterLabel">once bitten, twice shy.</strong></div>
+            <div><span>FILTERS</span><strong id="filterLabel">COLOUR &amp; EFFECTS</strong></div>
             <span class="swipe-hint" aria-hidden="true">swipe</span>
           </div>
           <div class="style-scroll" role="group" aria-labelledby="filterLabel" tabindex="0">
@@ -194,7 +193,7 @@
       <div class="finish-copy"><span>FRESH FROM THE BOOTH</span><h2>Your memory just dropped.</h2><p>Pick up your keepsake, save it, or step back in for another round.</p><div class="finish-actions"><button id="finishDownload" class="finish-save"><svg><use href="#i-download"/></svg> Save keepsake</button><button id="againOverlay" class="light-button">Take another set</button></div></div>
     </div>
   </div>
-  <dialog id="aboutDialog" class="info-dialog"><button class="close-dialog round-button" aria-label="Close"><svg><use href="#i-close"/></svg></button><span class="dialog-flower">✻</span><h2>Welcome to<br><em>Moment Studio.</em></h2><p>Open the curtain and allow camera access when you're ready. Follow the pink pose guide, tap the large shutter, and the booth will count down through every photo automatically.</p><p>Your newest photo lands in the lower-left thumbnail while the live film rail fills up. Choose an open-source Instagram-style colour look or add Prism, Halation, Fisheye, and Grain as creative effects.</p><p class="privacy-note">Everything happens in your browser. Your camera and photos are never sent to a server. Downloads are saved only when you choose.</p><button class="primary-button close-dialog">Let's make a memory</button></dialog>
+  <dialog id="aboutDialog" class="info-dialog"><button class="close-dialog round-button" aria-label="Close"><svg><use href="#i-close"/></svg></button><span class="dialog-flower">✻</span><h2>Welcome to<br><em>Moment Studio.</em></h2><p>Open the curtain and allow camera access when you're ready. Pick a layout, tap Start, and the booth will count down through every photo automatically.</p><p>Your newest photo lands in the lower-left thumbnail while the live film rail fills up. Choose an open-source Instagram-style colour look or add Prism, Halation, Fisheye, and Grain as creative effects.</p><p class="privacy-note">Everything happens in your browser. Your camera and photos are never sent to a server. Downloads are saved only when you choose.</p><button class="primary-button close-dialog">Let's make a memory</button></dialog>
   <dialog id="letterDialog" class="letter-dialog"><button class="close-dialog round-button" aria-label="Close"><svg><use href="#i-close"/></svg></button><div id="letterEditor"><span class="eyebrow">A MEMORY, SPECIAL DELIVERY</span><h2>For someone <em>lovely.</em></h2><label for="recipient">To</label><input id="recipient" maxlength="32" placeholder="someone who makes you smile"><label for="letterMessage">A little note</label><textarea id="letterMessage" maxlength="280" rows="3" placeholder="Here's a little piece of today, just for you."></textarea><label for="sender">With love,</label><input id="sender" maxlength="32" placeholder="your name"><button id="sealLetter" class="primary-button"><svg><use href="#i-heart"/></svg> Seal my letter</button></div><div id="sealedLetter" hidden><span class="eyebrow">SOMETHING WORTH KEEPING</span><h2>A little love, <em>enclosed.</em></h2><button id="envelope" class="envelope" aria-label="Open your letter"><span class="envelope-to" id="envelopeTo"></span><span class="stamp">moment<br>studio</span><span class="envelope-fold"></span><span class="wax-seal">♡</span></button><p id="envelopeHint">Tap the seal to open your letter.</p><div id="openLetter" hidden><p id="letterText"></p><img id="letterPhoto" alt="Your photo keepsake"><p id="letterSignature"></p><button id="downloadLetter" class="primary-button"><svg><use href="#i-download"/></svg> Save photo & note</button></div><button id="editLetter" class="text-button">Edit my note</button><p class="letter-footnote">A personal keepsake to download and share yourself.</p></div></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 </body>

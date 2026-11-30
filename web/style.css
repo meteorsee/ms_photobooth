@@ -1841,3 +1841,7 @@ body:has(.finish-overlay:not([hidden])){overflow:hidden}
   .finish-overlay .printer-scene{min-height:350px}
   .finish-overlay .print-finale .finish-copy p{display:none}
 }
+
+/* The live view stays clean: posing is left entirely to the people in frame. */
+.pose-guide-art,
+.pose-overlay{display:none!important}
